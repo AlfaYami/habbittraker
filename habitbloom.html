@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>HabitBloom 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--pink:#FF6B9D;--pink-l:#FFB3C6;--pink-bg:rgba(255,107,157,0.08);--purple:#C77DFF;--purple-l:#E8CCFF;--orange:#FF9F43;--green:#6BCB77;--blue:#4D96FF;--teal:#00D4AA;--red:#FF6B6B;--bg:#FDF6FF;--card:#FFFFFF;--dark:#1A1A2E;--gray:#9090A0;--light:#F0EBF8;--nav-h:70px;}
+html,body{height:100%;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--dark);overflow:hidden;position:fixed;width:100%;}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(199,125,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(199,125,255,0.06) 1px,transparent 1px);background-size:28px 28px;}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);}
+.doodle{position:absolute;font-size:18px;opacity:0.13;animation:floatY ease-in-out infinite;pointer-events:none;}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.fu{animation:fadeUp 0.3s ease both;}
+.app{position:fixed;inset:0;z-index:1;}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;transform:translateX(16px);}
+.scr.on{opacity:1;pointer-events:all;transform:translateX(0);}
+.topbar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:rgba(253,246,255,0.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(199,125,255,0.1);}
+.tb-title{font-family:'Fredoka One',cursive;font-size:1.15rem;color:var(--dark);}
+.tb-l{width:48px;display:flex;align-items:center;}
+.tb-r{width:48px;display:flex;align-items:center;justify-content:flex-end;}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border:none;box-shadow:0 2px 10px rgba(255,107,157,0.3);}
+.back{width:34px;height:34px;border-radius:11px;background:var(--light);border:none;cursor:pointer;font-size:17px;color:var(--gray);font-weight:900;display:flex;align-items:center;justify-content:center;}
+.apill{background:var(--pink);color:#fff;border:none;border-radius:18px;padding:7px 14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+.inner{padding:12px 14px calc(var(--nav-h)+20px);max-width:840px;margin:0 auto;width:100%;}
+
+/* SECTION CARDS */
+.sec{background:var(--card);border-radius:20px;margin-bottom:12px;border:1.5px solid rgba(199,125,255,0.1);box-shadow:0 2px 14px rgba(180,120,255,0.06);overflow:hidden;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 0;}
+.sec-title{font-family:'Fredoka One',cursive;font-size:1.05rem;display:flex;align-items:center;gap:7px;}
+.sec-badge{font-size:11px;font-weight:800;background:var(--pink-bg);color:var(--pink);border-radius:8px;padding:2px 9px;}
+.sec-plus{width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;border:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(255,107,157,0.3);line-height:1;}
+
+/* GRID */
+.grid-wrap{padding:10px 14px 12px;overflow-x:auto;}
+.grid-inner{min-width:340px;}
+.g-hdr{display:grid;gap:3px;margin-bottom:5px;align-items:end;}
+.g-row{display:grid;gap:3px;margin-bottom:5px;align-items:center;}
+.g-name-col{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--dark);overflow:hidden;}
+.g-name-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.g-del{background:none;border:none;cursor:pointer;font-size:11px;color:#ddd;margin-left:auto;flex-shrink:0;padding:2px;}
+.g-del:active{color:var(--red);}
+.g-day-lbl{text-align:center;}
+.g-day-num{font-size:12px;font-weight:900;}
+.g-day-d{font-size:10px;font-weight:700;color:var(--gray);}
+.g-cell{border-radius:7px;border:1.5px solid var(--light);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;aspect-ratio:1;width:100%;}
+.g-cell:active{transform:scale(0.88);}
+.g-cell.ck{border-color:transparent;}
+.g-done{text-align:center;font-size:11px;font-weight:800;color:var(--pink);}
+.g-add-wrap{padding:6px 14px 10px;display:flex;align-items:center;gap:8px;}
+.g-add-inp{flex:1;padding:9px 13px;border-radius:12px;border:1.5px solid var(--light);background:var(--bg);font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:700;color:var(--dark);outline:none;}
+.g-add-inp:focus{border-color:var(--pink);}
+.g-add-inp::placeholder{color:#bbb;font-weight:400;}
+.g-add-btn{padding:9px 16px;border-radius:12px;border:none;background:var(--pink);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;}
+.g-empty{padding:8px 14px 12px;font-size:12px;font-weight:600;color:var(--gray);text-align:center;}
+
+/* SLIDERS */
+.sldr-card{background:var(--card);border-radius:20px;margin-bottom:12px;border:1.5px solid rgba(199,125,255,0.1);box-shadow:0 2px 14px rgba(180,120,255,0.06);padding:14px;}
+.sldr-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sldr-title{font-family:'Fredoka One',cursive;font-size:1.05rem;display:flex;align-items:center;gap:7px;}
+.sldr-rhs{text-align:right;}
+.sldr-val{font-family:'Fredoka One',cursive;font-size:1.3rem;}
+.sldr-unit{font-size:11px;font-weight:700;color:var(--gray);margin-top:1px;}
+.sldr-track{width:100%;height:46px;border-radius:23px;position:relative;overflow:hidden;cursor:pointer;touch-action:none;user-select:none;}
+.sldr-fill{height:100%;border-radius:23px;min-width:46px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width 0.05s;}
+.sldr-thumb{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.sldr-lbls{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--gray);margin-top:5px;}
+.sldr-hint{text-align:center;font-size:11px;font-weight:600;color:var(--gray);margin-top:3px;}
+
+/* DS (date strip) */
+.ds-wrap{background:rgba(253,246,255,0.95);backdrop-filter:blur(12px);padding:7px 14px 9px;flex-shrink:0;border-bottom:1px solid rgba(199,125,255,0.08);}
+.ds{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
+.ds::-webkit-scrollbar{display:none;}
+.di{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex-shrink:0;padding:2px 3px;}
+.di-lbl{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;}
+.di-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gray);border:2px solid transparent;transition:all 0.18s;}
+.di.today .di-num{background:var(--pink);color:#fff;box-shadow:0 2px 8px rgba(255,107,157,0.35);}
+.di.sel:not(.today) .di-num{border-color:var(--pink);color:var(--pink);}
+.di-dot{width:4px;height:4px;border-radius:50%;background:var(--pink);opacity:0;}
+.di.has .di-dot{opacity:1;}
+
+/* STUDY SLOTS */
+.slot{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:9px;border:1.5px solid rgba(199,125,255,0.1);box-shadow:0 2px 10px rgba(180,120,255,0.05);display:flex;align-items:center;gap:10px;}
+.slot.done{opacity:0.6;}
+.slot-bar{width:4px;border-radius:4px;align-self:stretch;flex-shrink:0;}
+.slot-time{display:flex;flex-direction:column;align-items:center;min-width:52px;flex-shrink:0;}
+.slot-ts{font-family:'Fredoka One',cursive;font-size:0.85rem;color:var(--dark);}
+.slot-arr{font-size:10px;color:var(--gray);}
+.slot-te{font-family:'Fredoka One',cursive;font-size:0.85rem;color:var(--gray);}
+.slot-div{width:1px;background:var(--light);align-self:stretch;flex-shrink:0;}
+.slot-info{flex:1;min-width:0;}
+.slot-subj{font-weight:800;font-size:0.9rem;}
+.slot-subj.struck{text-decoration:line-through;opacity:0.5;}
+.slot-note{font-size:11px;font-weight:600;color:var(--gray);}
+.slot-ck{width:32px;height:32px;border-radius:50%;border:2.5px solid;display:flex;align-items:center;justify-content:center;font-size:14px;background:transparent;cursor:pointer;flex-shrink:0;transition:all 0.15s;}
+.slot-ck.ck{color:#fff!important;}
+.slot-del{width:24px;height:24px;border-radius:50%;border:none;background:var(--light);color:var(--gray);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* STATS */
+.ring-card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;border:1.5px solid rgba(199,125,255,0.1);}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+@media(min-width:560px){.sg{grid-template-columns:repeat(4,1fr);}}
+.sc{background:var(--card);border-radius:16px;padding:14px;text-align:center;border:1.5px solid rgba(199,125,255,0.1);}
+.sn{font-family:'Fredoka One',cursive;font-size:1.7rem;line-height:1;}
+.sl{font-size:10px;font-weight:700;color:var(--gray);margin-top:4px;text-transform:uppercase;}
+.ccrd{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;border:1.5px solid rgba(199,125,255,0.1);}
+.cdhdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px;}
+.cdlbl{text-align:center;font-size:10px;font-weight:800;color:var(--gray);}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.calcell{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--gray);border:1.5px solid transparent;cursor:pointer;}
+.calcell.ct{border-color:var(--pink);color:var(--pink);}
+.calcell.cf{background:var(--pink);color:#fff;}
+.calcell.cp{background:rgba(255,107,157,0.2);color:var(--pink);}
+.calcell.cx{opacity:0.3;}
+
+/* BIBLE */
+.b-day{background:var(--card);border-radius:14px;padding:10px;border:1.5px solid rgba(199,125,255,0.1);cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
+.b-day:active{transform:scale(0.97);}
+.b-day.brd{border-color:transparent;}
+.b-day.btd{border-width:2px;border-color:var(--orange);}
+.b-dlbl{font-size:11px;font-weight:800;color:var(--gray);margin-bottom:5px;}
+.b-txt{font-size:11px;font-weight:600;color:var(--gray);line-height:1.4;min-height:26px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.b-txt.has{color:var(--dark);}
+.b-ck{position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.verse-card{background:linear-gradient(135deg,rgba(255,215,100,0.12),rgba(255,160,50,0.1));border-radius:20px;padding:16px;margin-bottom:12px;border:1.5px solid rgba(255,180,50,0.18);}
+
+/* PROFILE */
+.phero{background:linear-gradient(135deg,var(--pink-bg),var(--purple-l));border-radius:20px;padding:18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.pav{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;}
+.pname{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--dark);}
+.psub{font-size:12px;font-weight:600;color:var(--gray);margin-top:2px;}
+.qcrd{background:linear-gradient(135deg,rgba(199,125,255,0.1),rgba(255,107,157,0.1));border-radius:20px;padding:16px;margin-bottom:12px;}
+.ql{font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px;}
+.qt{font-size:0.9rem;font-weight:700;color:var(--dark);font-style:italic;line-height:1.6;}
+.setcrd{background:var(--card);border-radius:20px;padding:3px 16px;margin-bottom:12px;border:1.5px solid rgba(199,125,255,0.1);}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--light);font-weight:700;font-size:0.88rem;cursor:pointer;}
+.setrow:last-child{border-bottom:none;}
+.brcrd{background:linear-gradient(135deg,rgba(255,107,157,0.05),rgba(199,125,255,0.05));border-radius:20px;padding:18px;text-align:center;}
+
+/* STUDY SUM */
+.sum-card{background:linear-gradient(135deg,rgba(255,107,157,0.07),rgba(199,125,255,0.09));border-radius:18px;padding:13px;display:flex;justify-content:space-around;align-items:center;margin-bottom:12px;}
+.sum-item{text-align:center;}
+.sum-num{font-family:'Fredoka One',cursive;font-size:1.25rem;line-height:1;}
+.sum-lbl{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;margin-top:2px;}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-top:1px solid rgba(199,125,255,0.13);display:flex;align-items:center;justify-content:space-around;z-index:50;padding:0 4px;padding-bottom:env(safe-area-inset-bottom);}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:7px 8px;border-radius:12px;border:none;background:transparent;flex:1;transition:background 0.15s;}
+.nb.on{background:var(--pink-bg);}
+.ni{font-size:20px;line-height:1;}
+.nl{font-size:10px;font-weight:800;color:var(--gray);}
+.nb.on .nl{color:var(--pink);}
+.nadd{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 4px 14px rgba(255,107,157,0.4);flex-shrink:0;}
+.nadd:active{transform:scale(0.93);}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,0.38);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.22s;}
+.mbg.open{opacity:1;pointer-events:all;}
+.mbox{background:#fff;border-radius:26px 26px 0 0;padding:18px 20px 34px;width:100%;transform:translateY(100%);transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);max-height:88vh;overflow-y:auto;}
+.mbg.open .mbox{transform:translateY(0);}
+.mhandle{width:38px;height:4px;background:var(--light);border-radius:10px;margin:0 auto 16px;}
+.mtitle{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:3px;}
+.msub{font-size:13px;color:var(--gray);font-weight:600;margin-bottom:14px;}
+.finp{width:100%;padding:12px 14px;border-radius:13px;border:2px solid var(--light);background:var(--bg);font-family:'Nunito',sans-serif;font-size:0.92rem;font-weight:700;color:var(--dark);outline:none;transition:border-color 0.18s;margin-bottom:11px;}
+.finp:focus{border-color:var(--pink);}
+.finp::placeholder{color:#ccc;font-weight:400;}
+.flbl{font-size:11px;font-weight:800;color:var(--gray);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.msave{width:100%;padding:15px;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;border-radius:15px;font-family:'Fredoka One',cursive;font-size:1.05rem;cursor:pointer;transition:transform 0.12s;}
+.msave:active{transform:scale(0.97);}
+.ckrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.ckbtn{padding:14px;border-radius:14px;border:2.5px solid;font-family:'Fredoka One',cursive;font-size:0.92rem;cursor:pointer;transition:all 0.18s;}
+.ckbtn.y{border-color:var(--green);color:var(--green);background:transparent;}
+.ckbtn.y.on{background:var(--green);color:#fff;}
+.ckbtn.n{border-color:var(--red);color:var(--red);background:transparent;}
+.ckbtn.n.on{background:var(--red);color:#fff;}
+.scdots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.scdot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform 0.12s;}
+.scdot.on{border-color:var(--dark);transform:scale(1.15);}
+
+/* toast */
+.toast{position:fixed;bottom:calc(var(--nav-h)+12px);left:50%;transform:translateX(-50%) translateY(16px);background:var(--dark);color:#fff;padding:9px 20px;border-radius:11px;font-size:0.85rem;font-weight:700;opacity:0;transition:all 0.25s;pointer-events:none;z-index:300;white-space:nowrap;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sh-t{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--dark);}
+.sh-s{font-size:12px;font-weight:700;color:var(--gray);}
+</style>
+</head>
+<body>
+<div class="bg">
+  <div class="bg-grid"></div>
+  <div class="blob" style="width:280px;height:280px;background:#FFB3C6;opacity:0.25;top:-70px;right:-50px;"></div>
+  <div class="blob" style="width:240px;height:240px;background:#B8D8FF;opacity:0.2;bottom:70px;left:-50px;"></div>
+  <div class="blob" style="width:190px;height:190px;background:#C8F5C8;opacity:0.16;top:44%;right:-30px;"></div>
+  <div class="blob" style="width:170px;height:170px;background:#E8CCFF;opacity:0.25;bottom:150px;right:20px;"></div>
+  <div class="doodle" style="top:8%;left:4%;animation-duration:5s;">🌸</div>
+  <div class="doodle" style="top:20%;right:5%;animation-duration:7s;animation-delay:1s;">⭐</div>
+  <div class="doodle" style="top:42%;left:3%;animation-duration:6s;animation-delay:0.5s;">🌿</div>
+  <div class="doodle" style="top:62%;right:4%;animation-duration:8s;animation-delay:2s;">✨</div>
+  <div class="doodle" style="top:76%;left:3%;animation-duration:9s;animation-delay:1.5s;">🦋</div>
+  <div class="doodle" style="top:86%;right:5%;animation-duration:6s;animation-delay:3s;">🌼</div>
+</div>
+
+<div class="app">
+
+<!-- HOME -->
+<div class="scr on" id="s-home">
+  <div class="topbar">
+    <div class="tb-l"><div style="font-family:'Fredoka One',cursive;font-size:0.95rem;color:var(--pink);">HabitBloom 🌸</div></div>
+    <div class="tb-title" id="home-date"></div>
+    <div class="tb-r"><button class="av" onclick="go('profile')">🐣</button></div>
+  </div>
+  <div class="scroll"><div class="inner">
+
+    <!-- WORKOUT -->
+    <div class="sec fu" id="sec-wo">
+      <div class="sec-hdr">
+        <div class="sec-title">💪 Workout <span class="sec-badge" id="wo-badge">0 done</span></div>
+        <button class="sec-plus" id="wo-plus" onclick="toggleAdd('wo')">+</button>
+      </div>
+      <div class="grid-wrap"><div class="grid-inner">
+        <div class="g-hdr" id="wo-hdr"></div>
+        <div id="wo-rows"></div>
+      </div></div>
+      <div class="g-add-wrap" id="wo-addwrap" style="display:none;">
+        <input class="g-add-inp" id="wo-inp" placeholder="e.g. Push ups, Running..." onkeydown="if(event.key==='Enter'){addItem('wo');}"/>
+        <button class="g-add-btn" onclick="addItem('wo')">Add</button>
+      </div>
+    </div>
+
+    <!-- DIET -->
+    <div class="sec fu" id="sec-diet" style="animation-delay:0.04s;">
+      <div class="sec-hdr">
+        <div class="sec-title">🥗 Diet <span class="sec-badge" id="diet-badge">0 done</span></div>
+        <button class="sec-plus" id="diet-plus" onclick="toggleAdd('diet')">+</button>
+      </div>
+      <div class="grid-wrap"><div class="grid-inner">
+        <div class="g-hdr" id="diet-hdr"></div>
+        <div id="diet-rows"></div>
+      </div></div>
+      <div class="g-add-wrap" id="diet-addwrap" style="display:none;">
+        <input class="g-add-inp" id="diet-inp" placeholder="e.g. No sugar, Salad..." onkeydown="if(event.key==='Enter'){addItem('diet');}"/>
+        <button class="g-add-btn" onclick="addItem('diet')">Add</button>
+      </div>
+    </div>
+
+    <!-- STUDY -->
+    <div class="sec fu" id="sec-study" style="animation-delay:0.08s;">
+      <div class="sec-hdr">
+        <div class="sec-title">📚 Study <span class="sec-badge" id="study-badge">0 done</span></div>
+        <button class="sec-plus" id="study-plus" onclick="toggleAdd('study')">+</button>
+      </div>
+      <div class="grid-wrap"><div class="grid-inner">
+        <div class="g-hdr" id="study-hdr"></div>
+        <div id="study-rows"></div>
+      </div></div>
+      <div class="g-add-wrap" id="study-addwrap" style="display:none;">
+        <input class="g-add-inp" id="study-inp" placeholder="e.g. Math, Reading..." onkeydown="if(event.key==='Enter'){addItem('study');}"/>
+        <button class="g-add-btn" onclick="addItem('study')">Add</button>
+      </div>
+    </div>
+
+    <!-- WATER -->
+    <div class="sldr-card fu" id="water-card" style="animation-delay:0.12s;">
+      <div class="sldr-hdr">
+        <div class="sldr-title">💧 Water</div>
+        <div class="sldr-rhs">
+          <div class="sldr-val" id="water-v" style="color:var(--blue);">0</div>
+          <div class="sldr-unit">/ 3 L today</div>
+        </div>
+      </div>
+      <div class="sldr-track" id="water-track" style="background:#E8F4FF;">
+        <div class="sldr-fill" id="water-fill" style="width:0%;background:linear-gradient(90deg,#74C0FC,#4D96FF);">
+          <div class="sldr-thumb">💧</div>
+        </div>
+      </div>
+      <div class="sldr-lbls"><span>0 L</span><span>1 L</span><span>2 L</span><span>3 L</span></div>
+      <div class="sldr-hint">← tap and drag →</div>
+    </div>
+
+    <!-- SUGAR -->
+    <div class="sldr-card fu" style="animation-delay:0.16s;">
+      <div class="sldr-hdr">
+        <div class="sldr-title">🍬 Sugar</div>
+        <div class="sldr-rhs">
+          <div class="sldr-val" id="sugar-v" style="color:var(--orange);">0</div>
+          <div class="sldr-unit">/ 25g limit</div>
+        </div>
+      </div>
+      <div class="sldr-track" id="sugar-track" style="background:#FFF3E0;">
+        <div class="sldr-fill" id="sugar-fill" style="width:0%;background:linear-gradient(90deg,#FFC078,#FF9F43);">
+          <div class="sldr-thumb">🍬</div>
+        </div>
+      </div>
+      <div class="sldr-lbls"><span>0g</span><span>8g</span><span>16g</span><span>25g+</span></div>
+      <div class="sldr-hint">← tap and drag →</div>
+    </div>
+
+  </div></div>
+</div>
+
+<!-- STUDY SCREEN -->
+<div class="scr" id="s-study">
+  <div class="topbar">
+    <div class="tb-l"></div>
+    <div class="tb-title">📚 Study Plan</div>
+    <div class="tb-r"><button class="apill" onclick="openSlotModal()">+ Add</button></div>
+  </div>
+  <div class="ds-wrap"><div class="ds" id="ds-study"></div></div>
+  <div class="scroll"><div class="inner">
+    <div class="qcrd fu"><div class="ql">💭 Quote</div><div class="qt" id="study-q"></div></div>
+    <div class="sh fu" style="animation-delay:0.04s;"><div class="sh-t">⏰ Today's Slots</div><div class="sh-s" id="slot-cnt">0/10</div></div>
+    <div id="slist"></div>
+    <div class="sum-card" id="sum-card" style="display:none;"></div>
+    <div class="sec fu" style="animation-delay:0.08s;margin-top:4px;">
+      <div class="sec-hdr" style="padding-bottom:8px;"><div class="sec-title">📅 This Week</div><div class="sh-s" id="study-wk-lbl"></div></div>
+      <div class="grid-wrap"><div class="grid-inner">
+        <div class="g-hdr" id="study-wk-hdr"></div>
+        <div id="study-wk-rows"></div>
+      </div></div>
+    </div>
+    <div class="sec fu" style="animation-delay:0.12s;">
+      <div class="sec-hdr" style="padding-bottom:10px;"><div class="sec-title">📈 Study Hours</div></div>
+      <div style="padding:0 14px 14px;"><canvas id="study-graph" height="110" style="width:100%;display:block;"></canvas></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- STATS -->
+<div class="scr" id="s-stats">
+  <div class="topbar"><div class="tb-l"></div><div class="tb-title">📊 Stats</div><div class="tb-r"></div></div>
+  <div class="scroll"><div class="inner">
+    <div class="ring-card fu">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <circle cx="85" cy="85" r="68" fill="none" stroke="#F0EBF8" stroke-width="12"/>
+        <circle cx="85" cy="85" r="68" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="427" id="rdash" stroke-dashoffset="427" transform="rotate(-90 85 85)" style="transition:stroke-dashoffset 1s ease;"/>
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF6B9D"/><stop offset="100%" stop-color="#C77DFF"/></linearGradient></defs>
+        <text x="85" y="80" text-anchor="middle" font-family="Fredoka One,cursive" font-size="26" fill="#1A1A2E" id="rpct">0%</text>
+        <text x="85" y="100" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="700" fill="#9090A0">Overall Rate</text>
+      </svg>
+    </div>
+    <div class="sg" id="sgrid"></div>
+    <div class="sh"><div class="sh-t">📅 This Month</div></div>
+    <div class="ccrd" id="calcrd"></div>
+  </div></div>
+</div>
+
+<!-- BIBLE -->
+<div class="scr" id="s-bible">
+  <div class="topbar">
+    <div class="tb-l"></div>
+    <div class="tb-title">✝️ Bible Tracker</div>
+    <div class="tb-r"><button class="apill" onclick="showPlanModal()" style="font-size:11px;padding:6px 12px;">📖 Plan</button></div>
+  </div>
+  <div class="scroll"><div class="inner">
+    <div class="verse-card fu">
+      <div style="font-size:11px;font-weight:800;color:#D4890A;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px;">✨ Verse of the Day</div>
+      <div id="verse-txt" style="font-size:0.92rem;font-weight:700;color:var(--dark);font-style:italic;line-height:1.7;margin-bottom:5px;"></div>
+      <div id="verse-ref" style="font-size:12px;font-weight:800;color:#D4890A;text-align:right;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;" class="fu" >
+      <div class="sc"><div class="sn" id="b-streak" style="color:var(--orange);">0🔥</div><div class="sl">Streak</div></div>
+      <div class="sc"><div class="sn" id="b-total" style="color:var(--purple);">0</div><div class="sl">Days Read</div></div>
+      <div class="sc"><div class="sn" id="b-pct" style="color:var(--green);">0%</div><div class="sl">Plan</div></div>
+    </div>
+    <div id="plan-card" style="display:none;" class="sec fu">
+      <div class="sec-hdr" style="padding-bottom:8px;">
+        <div class="sec-title" style="font-size:0.95rem;" id="plan-name"></div>
+        <div class="sh-s" id="plan-lbl"></div>
+      </div>
+      <div style="padding:0 15px 13px;">
+        <div style="background:var(--light);border-radius:8px;height:7px;overflow:hidden;margin-bottom:7px;"><div id="plan-bar" style="height:100%;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--pink));transition:width 0.5s;width:0%;"></div></div>
+        <div id="plan-cur" style="font-size:12px;font-weight:700;color:var(--dark);"></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;" class="fu">
+      <button onclick="bPrev()" style="width:34px;height:34px;border-radius:50%;border:none;background:var(--light);font-size:17px;cursor:pointer;color:var(--gray);">‹</button>
+      <div style="font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--dark);" id="b-month-lbl"></div>
+      <button onclick="bNext()" style="width:34px;height:34px;border-radius:50%;border:none;background:var(--light);font-size:17px;cursor:pointer;color:var(--gray);">›</button>
+    </div>
+    <div id="bible-cal" class="fu"></div>
+  </div></div>
+</div>
+
+<!-- PROFILE -->
+<div class="scr" id="s-profile">
+  <div class="topbar"><div class="tb-l"></div><div class="tb-title">Profile</div><div class="tb-r"></div></div>
+  <div class="scroll"><div class="inner">
+    <div class="phero fu"><div class="pav">🐣</div><div><div style="display:flex;align-items:center;gap:6px;"><div class="pname" id="pname">No Name</div><button style="font-size:15px;background:none;border:none;cursor:pointer;" onclick="editName()">✏️</button></div><div class="psub" id="psub">Start your journey! 🌱</div></div></div>
+    <div class="qcrd fu" style="animation-delay:0.04s;"><div class="ql">💭 Daily Quote</div><div class="qt" id="p-quote"></div></div>
+    <div class="setcrd fu" style="animation-delay:0.08s;">
+      <div class="setrow" onclick="go('stats')"><span>📊 View Stats</span><span style="color:var(--gray);">›</span></div>
+      <div class="setrow" onclick="go('study')"><span>📚 Study Plan</span><span style="color:var(--gray);">›</span></div>
+      <div class="setrow" onclick="go('bible')"><span>✝️ Bible Tracker</span><span style="color:var(--gray);">›</span></div>
+      <div class="setrow" onclick="clearAll()" style="color:var(--red);"><span>Clear All Data</span><span>🗑️</span></div>
+      <div class="setrow"><span>Version</span><span style="color:var(--gray);">2.0</span></div>
+    </div>
+    <div class="brcrd fu" style="animation-delay:0.12s;"><div style="font-family:'Fredoka One',cursive;font-size:1.25rem;margin-bottom:4px;">HabitBloom 🌸</div><div style="font-size:12px;font-weight:600;color:var(--gray);">built by Alfa</div></div>
+  </div></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nb on" id="nb-home" onclick="go('home')"><span class="ni">🏠</span><span class="nl">Home</span></button>
+  <button class="nb" id="nb-stats" onclick="go('stats')"><span class="ni">📊</span><span class="nl">Stats</span></button>
+  <button class="nadd" onclick="go('home');setTimeout(function(){showQuickAdd();},100);">+</button>
+  <button class="nb" id="nb-study" onclick="go('study')"><span class="ni">📚</span><span class="nl">Study</span></button>
+  <button class="nb" id="nb-bible" onclick="go('bible')"><span class="ni">✝️</span><span class="nl">Bible</span></button>
+  <button class="nb" id="nb-profile" onclick="go('profile')"><span class="ni">👤</span><span class="nl">Me</span></button>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="mbg" id="modal" onclick="mbgClick(event)">
+  <div class="mbox">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="mtitle"></div>
+    <div class="msub" id="msub"></div>
+    <div id="mbody"></div>
+    <button class="msave" id="msave">Save ✓</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+var D={wo:[],diet:[],study:[]};
+var WL={};
+var SL={};
+var WaterLog={};
+var SugarLog={};
+var BibleLog={};
+var BiblePlan={name:'',passages:[],idx:0};
+var TODAY=new Date().toDateString();
+var studyDate=TODAY;
+var bibleMonth=new Date().getMonth();
+var bibleYear=new Date().getFullYear();
+var slotC='#B8D8FF';
+var DAYS=['Su','Mo','Tu','We','Th','Fr','Sa'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var SCOLORS=['#FFB3C6','#B8D8FF','#C8F5C8','#E8CCFF','#FFD4A3','#B8F0E8','#FFF3B0','#FFDAD4'];
+var SCOL={wo:'#FF9F43',diet:'#6BCB77',study:'#4D96FF'};
+var EMOJ={wo:['💪','🏃','🚴','🏊','🧘','🤸','⚽','🏋️'],diet:['🥗','🥦','🍎','🥕','💊','🫐','🥑','🍳'],study:['📚','✍️','📝','🧠','💻','📐','🔬','📖']};
+var QUOTES=["Small steps every day lead to massive change.","You are what you repeatedly do.","Discipline is freedom.","Every day is a new chance to grow.","Progress not perfection.","Build your life one habit at a time.","Consistency beats motivation every time.","Your future self will thank you.","The secret to getting ahead is getting started.","Every action votes for who you want to be."];
+var VERSES=[
+  {t:'"For I know the plans I have for you," declares the Lord.',r:'Jeremiah 29:11'},
+  {t:'"I can do all this through him who gives me strength."',r:'Philippians 4:13'},
+  {t:'"Be strong and courageous. Do not be afraid."',r:'Joshua 1:9'},
+  {t:'"The Lord is my shepherd, I lack nothing."',r:'Psalm 23:1'},
+  {t:'"Trust in the Lord with all your heart."',r:'Proverbs 3:5'},
+  {t:'"In all things God works for the good of those who love him."',r:'Romans 8:28'},
+  {t:'"Do not be anxious about anything, but in every situation pray."',r:'Philippians 4:6'},
+  {t:'"Come to me, all you who are weary and burdened."',r:'Matthew 11:28'},
+  {t:'"The Lord your God is with you, the Mighty Warrior who saves."',r:'Zephaniah 3:17'},
+  {t:'"Be still, and know that I am God."',r:'Psalm 46:10'},
+  {t:'"For God so loved the world that he gave his one and only Son."',r:'John 3:16'},
+  {t:'"His mercies never come to an end; they are new every morning."',r:'Lamentations 3:22-23'},
+  {t:'"Those who hope in the Lord will renew their strength."',r:'Isaiah 40:31'},
+  {t:'"This is the day the Lord has made; rejoice and be glad."',r:'Psalm 118:24'},
+  {t:'"Love is patient, love is kind."',r:'1 Corinthians 13:4'},
+  {t:'"Your word is a lamp for my feet, a light on my path."',r:'Psalm 119:105'},
+  {t:'"Give thanks to the Lord, for he is good."',r:'Psalm 107:1'},
+  {t:'"Seek first his kingdom and his righteousness."',r:'Matthew 6:33'},
+  {t:'"The joy of the Lord is your strength."',r:'Nehemiah 8:10'},
+  {t:'"Cast all your anxiety on him because he cares for you."',r:'1 Peter 5:7'},
+  {t:'"If God is for us, who can be against us?"',r:'Romans 8:31'},
+  {t:'"I praise you because I am fearfully and wonderfully made."',r:'Psalm 139:14'},
+  {t:'"Ask and it will be given to you; seek and you will find."',r:'Matthew 7:7'},
+  {t:'"The Lord bless you and keep you."',r:'Numbers 6:24'},
+  {t:'"Delight yourself in the Lord, and he will give you the desires of your heart."',r:'Psalm 37:4'},
+  {t:'"He gives strength to the weary."',r:'Isaiah 40:29'},
+  {t:'"No weapon formed against you shall prosper."',r:'Isaiah 54:17'},
+  {t:'"Create in me a pure heart, O God."',r:'Psalm 51:10'},
+  {t:'"The heart of man plans his way, but the Lord establishes his steps."',r:'Proverbs 16:9'},
+  {t:'"Give, and it will be given to you."',r:'Luke 6:38'},
+  {t:'"I am the way, the truth and the life."',r:'John 14:6'},
+];
+var PLANS=[
+  {name:'NT in 30 Days',passages:['Matthew 1-4','Matthew 5-7','Matthew 8-11','Matthew 12-15','Matthew 16-19','Matthew 20-23','Matthew 24-28','Mark 1-4','Mark 5-8','Mark 9-12','Mark 13-16','Luke 1-4','Luke 5-8','Luke 9-12','Luke 13-16','Luke 17-20','Luke 21-24','John 1-4','John 5-8','John 9-12','John 13-16','John 17-21','Acts 1-4','Acts 5-8','Acts 9-12','Acts 13-16','Acts 17-20','Acts 21-24','Acts 25-28','Revelation 1-5']},
+  {name:'Psalms in 15 Days',passages:['Psalm 1-10','Psalm 11-20','Psalm 21-30','Psalm 31-40','Psalm 41-50','Psalm 51-60','Psalm 61-70','Psalm 71-80','Psalm 81-90','Psalm 91-100','Psalm 101-110','Psalm 111-120','Psalm 121-130','Psalm 131-140','Psalm 141-150']},
+  {name:'Proverbs in 31 Days',passages:Array.from({length:31},function(_,i){return 'Proverbs '+(i+1);})},
+  {name:'Free Reading',passages:[]},
+];
+
+// ── STORAGE ──
+function load(){
+  try{D=JSON.parse(localStorage.getItem('hb8_d')||'{"wo":[],"diet":[],"study":[]}');}catch{D={wo:[],diet:[],study:[]};}
+  try{WL=JSON.parse(localStorage.getItem('hb8_wl')||'{}');}catch{WL={};}
+  try{SL=JSON.parse(localStorage.getItem('hb8_sl')||'{}');}catch{SL={};}
+  try{WaterLog=JSON.parse(localStorage.getItem('hb8_water')||'{}');}catch{WaterLog={};}
+  try{SugarLog=JSON.parse(localStorage.getItem('hb8_sugar')||'{}');}catch{SugarLog={};}
+  try{BibleLog=JSON.parse(localStorage.getItem('hb8_bible')||'{}');}catch{BibleLog={};}
+  try{BiblePlan=JSON.parse(localStorage.getItem('hb8_bplan')||'{"name":"","passages":[],"idx":0}');}catch{BiblePlan={name:'',passages:[],idx:0};}
+}
+function save(){
+  try{localStorage.setItem('hb8_d',JSON.stringify(D));}catch{}
+  try{localStorage.setItem('hb8_wl',JSON.stringify(WL));}catch{}
+  try{localStorage.setItem('hb8_sl',JSON.stringify(SL));}catch{}
+  try{localStorage.setItem('hb8_water',JSON.stringify(WaterLog));}catch{}
+  try{localStorage.setItem('hb8_sugar',JSON.stringify(SugarLog));}catch{}
+  try{localStorage.setItem('hb8_bible',JSON.stringify(BibleLog));}catch{}
+  try{localStorage.setItem('hb8_bplan',JSON.stringify(BiblePlan));}catch{}
+}
+
+// ── NAV ──
+var SCRNS=['home','study','stats','bible','profile'];
+function go(s){
+  SCRNS.forEach(function(x){
+    var el=document.getElementById('s-'+x);
+    var nb=document.getElementById('nb-'+x);
+    if(x===s){el.className='scr on';if(nb)nb.className='nb on';}
+    else{el.className='scr';if(nb)nb.className='nb';}
+  });
+  if(s==='home')renderHome();
+  else if(s==='study')renderStudy();
+  else if(s==='stats')renderStats();
+  else if(s==='bible')renderBible();
+  else if(s==='profile')renderProfile();
+}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast';},2000);}
+function mbgClick(e){if(e.target===document.getElementById('modal'))closeModal();}
+function closeModal(){document.getElementById('modal').className='mbg';}
+function openModal(){document.getElementById('modal').className='mbg open';}
+
+// ── HELPERS ──
+function getLast7(){var d=[];for(var i=6;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);d.push(x.toDateString());}return d;}
+function isDone(id,ds){var v=WL[id]&&WL[id][ds];return !!v;}
+
+// ── GRID HEADER ──
+function buildHdr(elId,colsCss){
+  var days=getLast7();
+  var el=document.getElementById(elId);
+  if(!el)return;
+  el.style.gridTemplateColumns=colsCss;
+  var html='<div></div>';
+  days.forEach(function(ds){
+    var d=new Date(ds),isT=ds===TODAY;
+    html+='<div class="g-day-lbl">'+
+      '<div class="g-day-d">'+DAYS[d.getDay()]+'</div>'+
+      '<div class="g-day-num" style="'+(isT?'background:var(--pink);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;':'color:var(--gray);text-align:center;')+'">'+d.getDate()+'</div>'+
+    '</div>';
+  });
+  html+='<div class="g-done" style="padding-top:14px;">Done</div>';
+  el.innerHTML=html;
+}
+
+// ── RENDER SECTION ──
+function renderSec(sec){
+  var habits=D[sec]||[];
+  var days=getLast7();
+  var color=SCOL[sec];
+  var colsCss='90px repeat(7,1fr) 38px';
+  buildHdr(sec+'-hdr',colsCss);
+  var rowsEl=document.getElementById(sec+'-rows');
+  if(!rowsEl)return;
+  var doneToday=0;
+  if(!habits.length){
+    rowsEl.innerHTML='<div class="g-empty">Tap + to add your first habit</div>';
+    var badge=document.getElementById(sec+'-badge');
+    if(badge)badge.textContent='0 done today';
+    return;
+  }
+  var html='';
+  habits.forEach(function(h,hi){
+    var doneDays=0;
+    var rowEl='<div class="g-row" style="grid-template-columns:'+colsCss+';">';
+    rowEl+='<div class="g-name-col"><span style="font-size:14px;">'+h.emoji+'</span><span class="g-name-txt">'+h.name+'</span><button class="g-del" onclick="delItem(\''+sec+'\','+hi+')">✕</button></div>';
+    days.forEach(function(ds){
+      var done=isDone(h.id,ds);
+      if(done){doneDays++;if(ds===TODAY)doneToday++;}
+      rowEl+='<div class="g-cell'+(done?' ck':'')+'" style="'+(done?'background:'+color+';':'')+'max-width:34px;margin:0 auto;" onclick="toggleCell(\''+h.id+'\',\''+ds+'\',\''+sec+'\')">'+(done?'<span style="font-size:11px;color:#fff;">✓</span>':'')+'</div>';
+    });
+    rowEl+='<div class="g-done">'+doneDays+'</div>';
+    rowEl+='</div>';
+    html+=rowEl;
+  });
+  rowsEl.innerHTML=html;
+  var badge=document.getElementById(sec+'-badge');
+  if(badge)badge.textContent=doneToday+' done today';
+}
+
+function toggleCell(id,ds,sec){
+  if(!WL[id])WL[id]={};
+  WL[id][ds]=!WL[id][ds];
+  save();renderSec(sec);
+}
+
+function delItem(sec,idx){
+  D[sec].splice(idx,1);save();renderSec(sec);toast('Removed!');
+}
+
+// ── TOGGLE ADD ROW ──
+function toggleAdd(sec){
+  var wrap=document.getElementById(sec+'-addwrap');
+  var inp=document.getElementById(sec+'-inp');
+  if(wrap.style.display==='none'||wrap.style.display===''){
+    wrap.style.display='flex';
+    setTimeout(function(){if(inp)inp.focus();},50);
+  } else {
+    wrap.style.display='none';
+  }
+}
+
+function addItem(sec){
+  var inp=document.getElementById(sec+'-inp');
+  if(!inp)return;
+  var name=inp.value.trim();
+  if(!name){toast('Enter a name! 🌸');return;}
+  var emojArr=EMOJ[sec];
+  var emoji=emojArr[D[sec].length%emojArr.length];
+  D[sec].push({id:Date.now().toString(),name:name,emoji:emoji});
+  inp.value='';
+  document.getElementById(sec+'-addwrap').style.display='none';
+  save();renderSec(sec);toast('Added! 🌸');
+}
+
+// ── QUICK ADD from + nav ──
+function showQuickAdd(){
+  document.getElementById('mtitle').textContent='➕ Quick Add Habit';
+  document.getElementById('msub').textContent='Pick a section then type the name';
+  var selSec='wo';
+  document.getElementById('mbody').innerHTML=
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;" id="qa-secs">'+
+    [['wo','💪 Workout'],['diet','🥗 Diet'],['study','📚 Study']].map(function(s,i){
+      return '<button onclick="qaSec(\''+s[0]+'\')" id="qas-'+s[0]+'" style="padding:12px 8px;border-radius:14px;border:2px solid '+(i===0?'var(--pink)':'var(--light)')+';background:'+(i===0?'var(--pink-bg)':'transparent')+';font-family:Nunito,sans-serif;font-weight:800;font-size:0.82rem;cursor:pointer;color:'+(i===0?'var(--pink)':'var(--gray)')+';">'+s[1]+'</button>';
+    }).join('')+'</div>'+
+    '<div class="flbl">Name</div><input class="finp" id="qa-name" placeholder="Habit name..."/>';
+  document.getElementById('msave').textContent='Add Habit 🌸';
+  document.getElementById('msave').onclick=function(){
+    var name=document.getElementById('qa-name').value.trim();
+    if(!name){toast('Enter a name!');return;}
+    var emoji=EMOJ[selSec][D[selSec].length%EMOJ[selSec].length];
+    D[selSec].push({id:Date.now().toString(),name:name,emoji:emoji});
+    save();closeModal();renderSec(selSec);toast('Habit added! 🌸');
+  };
+  window.qaSec=function(s){
+    selSec=s;
+    ['wo','diet','study'].forEach(function(x){
+      var b=document.getElementById('qas-'+x);
+      if(!b)return;
+      b.style.borderColor=x===s?'var(--pink)':'var(--light)';
+      b.style.background=x===s?'var(--pink-bg)':'transparent';
+      b.style.color=x===s?'var(--pink)':'var(--gray)';
+    });
+  };
+  openModal();
+}
+
+// ── SLIDERS ──
+function mkSlider(trackId,fillId,valId,logObj,maxVal,step,decimals){
+  var track=document.getElementById(trackId);
+  var fill=document.getElementById(fillId);
+  var valEl=document.getElementById(valId);
+  if(!track||!fill||!valEl)return;
+  function setV(v){
+    v=Math.max(0,Math.min(maxVal,Math.round(v/step)*step));
+    v=parseFloat(v.toFixed(decimals));
+    logObj[TODAY]=v;
+    var pct=Math.min((v/maxVal)*100,100);
+    fill.style.width=Math.max(pct,4)+'%';
+    valEl.textContent=v;
+  }
+  setV(logObj[TODAY]||0);
+  var drag=false;
+  function getV(e){
+    var r=track.getBoundingClientRect();
+    var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    return (x/r.width)*maxVal;
+  }
+  track.addEventListener('mousedown',function(e){drag=true;setV(getV(e));e.preventDefault();});
+  track.addEventListener('touchstart',function(e){drag=true;setV(getV(e));e.preventDefault();},{passive:false});
+  document.addEventListener('mousemove',function(e){if(drag){setV(getV(e));}});
+  document.addEventListener('touchmove',function(e){if(drag){setV(getV(e));e.preventDefault();}},{passive:false});
+  function stopDrag(){if(drag){drag=false;save();}}
+  document.addEventListener('mouseup',stopDrag);
+  document.addEventListener('touchend',stopDrag);
+}
+
+// ── HOME ──
+function renderHome(){
+  var now=new Date();
+  var dnames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('home-date').textContent=dnames[now.getDay()]+', '+MO[now.getMonth()]+' '+now.getDate();
+  renderSec('wo');renderSec('diet');renderSec('study');
+}
+
+// ── STUDY SCREEN ──
+function renderDS(){
+  var html='';
+  for(var i=-5;i<=5;i++){
+    var d=new Date();d.setDate(d.getDate()+i);
+    var ds=d.toDateString(),isT=ds===TODAY,isSel=ds===studyDate;
+    var has=(SL[ds]&&SL[ds].length>0);
+    html+='<div class="di'+(isT?' today':'')+(isSel&&!isT?' sel':'')+(has?' has':'')+'" onclick="selSD(\''+ds+'\')">';
+    html+='<div class="di-lbl">'+DAYS[d.getDay()]+'</div><div class="di-num">'+d.getDate()+'</div><div class="di-dot"></div></div>';
+  }
+  document.getElementById('ds-study').innerHTML=html;
+  setTimeout(function(){var t=document.querySelector('#ds-study .today');if(t)t.scrollIntoView({inline:'center',behavior:'smooth'});},60);
+}
+function selSD(ds){studyDate=ds;renderStudy();}
+
+function renderStudy(){
+  renderDS();
+  document.getElementById('study-q').textContent=QUOTES[new Date().getDay()%QUOTES.length];
+  var days=getLast7();
+  var d0=new Date(days[0]),d6=new Date(days[6]);
+  document.getElementById('study-wk-lbl').textContent=d0.getDate()+' '+MO[d0.getMonth()]+' – '+d6.getDate()+' '+MO[d6.getMonth()];
+  // weekly grid for study habits
+  var sh=D.study||[];
+  var colsCss='100px repeat(7,1fr) 36px';
+  var wkHdr=document.getElementById('study-wk-hdr');
+  if(wkHdr){
+    wkHdr.style.gridTemplateColumns=colsCss;
+    var hhtml='<div></div>';
+    days.forEach(function(ds){var d=new Date(ds),isT=ds===TODAY;hhtml+='<div class="g-day-lbl"><div class="g-day-d">'+DAYS[d.getDay()]+'</div><div class="g-day-num" style="'+(isT?'background:var(--blue);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin:0 auto;':'')+'">'+ d.getDate()+'</div></div>';});
+    hhtml+='<div class="g-done" style="padding-top:12px;">Done</div>';
+    wkHdr.innerHTML=hhtml;
+  }
+  var wkRows=document.getElementById('study-wk-rows');
+  if(wkRows){
+    if(!sh.length){wkRows.innerHTML='<div class="g-empty">Add study habits on Home tab</div>';}
+    else{wkRows.innerHTML=sh.map(function(h){
+      var dd=0;
+      var r='<div class="g-row" style="grid-template-columns:'+colsCss+';">';
+      r+='<div class="g-name-col"><span style="font-size:13px;">'+h.emoji+'</span><span class="g-name-txt">'+h.name+'</span></div>';
+      days.forEach(function(ds){var done=isDone(h.id,ds);if(done)dd++;r+='<div class="g-cell'+(done?' ck':'')+'" style="'+(done?'background:var(--blue);':'')+'max-width:32px;margin:0 auto;" onclick="toggleStudyWk(\''+h.id+'\',\''+ds+'\')">'+(done?'<span style="font-size:10px;color:#fff;">✓</span>':'')+'</div>';});
+      r+='<div class="g-done">'+dd+'</div></div>';
+      return r;
+    }).join('');}
+  }
+  // slots
+  var ds=studyDate;
+  var slots=(SL[ds]||[]).slice().sort(function(a,b){return a.start.localeCompare(b.start);});
+  document.getElementById('slot-cnt').textContent=slots.length+'/10';
+  var slistEl=document.getElementById('slist');
+  if(!slots.length){
+    slistEl.innerHTML='<div style="text-align:center;padding:16px;color:var(--gray);font-size:12px;font-weight:600;">No slots — tap + Add!</div>';
+    document.getElementById('sum-card').style.display='none';
+  } else {
+    slistEl.innerHTML=slots.map(function(s,i){
+      var cs='border-color:'+s.color+';'+(s.done?'background:'+s.color+';':'');
+      return '<div class="slot fu'+(s.done?' done':'')+'" style="animation-delay:'+(i*0.04)+'s;">'+
+        '<div class="slot-bar" style="background:'+s.color+';"></div>'+
+        '<div class="slot-time"><div class="slot-ts">'+f12(s.start)+'</div><div class="slot-arr">↓</div><div class="slot-te">'+f12(s.end)+'</div></div>'+
+        '<div class="slot-div"></div>'+
+        '<div class="slot-info"><div class="slot-subj'+(s.done?' struck':'')+'" style="color:var(--dark);">'+s.subject+'</div><div class="slot-note">⏱ '+dstr(s.start,s.end)+(s.note?'  •  '+s.note:'')+'</div></div>'+
+        '<button class="slot-ck'+(s.done?' ck':'')+'" style="'+cs+'" onclick="togSlot(\''+ds+'\','+i+')">'+(s.done?'✓':'')+'</button>'+
+        '<button class="slot-del" onclick="delSlot(\''+ds+'\','+i+')">✕</button>'+
+      '</div>';
+    }).join('');
+    var done=slots.filter(function(s){return s.done;}).length;
+    var totM=slots.reduce(function(a,s){return a+dmins(s.start,s.end);},0);
+    var doneM=slots.filter(function(s){return s.done;}).reduce(function(a,s){return a+dmins(s.start,s.end);},0);
+    var sc=document.getElementById('sum-card');sc.style.display='flex';
+    sc.innerHTML='<div class="sum-item"><div class="sum-num" style="color:var(--pink);">'+done+'/'+slots.length+'</div><div class="sum-lbl">Sessions</div></div>'+
+      '<div class="sum-item"><div class="sum-num" style="color:var(--purple);">'+(Math.round(doneM/6)/10)+'h</div><div class="sum-lbl">Done</div></div>'+
+      '<div class="sum-item"><div class="sum-num" style="color:var(--teal);">'+(Math.round(totM/6)/10)+'h</div><div class="sum-lbl">Total</div></div>'+
+      '<div class="sum-item"><div class="sum-num" style="color:var(--orange);">'+(slots.length?Math.round((done/slots.length)*100):0)+'%</div><div class="sum-lbl">Done</div></div>';
+  }
+  drawGraph();
+}
+
+function toggleStudyWk(id,ds){if(!WL[id])WL[id]={};WL[id][ds]=!WL[id][ds];save();renderStudy();}
+function togSlot(ds,i){if(!SL[ds])return;SL[ds][i].done=!SL[ds][i].done;save();renderStudy();}
+function delSlot(ds,i){if(!SL[ds])return;SL[ds].splice(i,1);save();renderStudy();toast('Slot removed');}
+
+function f12(t){if(!t)return '';var p=t.split(':'),h=parseInt(p[0]),m=p[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m+' '+ap;}
+function dmins(s,e){if(!s||!e)return 0;var sm=parseInt(s.split(':')[0])*60+parseInt(s.split(':')[1]),em=parseInt(e.split(':')[0])*60+parseInt(e.split(':')[1]);return Math.max(0,em-sm);}
+function dstr(s,e){var m=dmins(s,e);if(!m)return '?';var h=Math.floor(m/60),r=m%60;return (h?h+'h ':'')+( r?r+'min':'');}
+
+function openSlotModal(){
+  var ds=studyDate;
+  if((SL[ds]||[]).length>=10){toast('Max 10 slots!');return;}
+  slotC=SCOLORS[0];
+  document.getElementById('mtitle').textContent='📚 Add Study Slot';
+  document.getElementById('msub').textContent='Plan your study session';
+  document.getElementById('mbody').innerHTML=
+    '<div class="flbl">Subject</div><input class="finp" id="ss" placeholder="e.g. Math, Physics..."/>'+
+    '<div class="r2"><div><div class="flbl" style="margin-bottom:5px;">Start</div><input type="time" class="finp" id="st" style="margin-bottom:0;"/></div>'+
+    '<div><div class="flbl" style="margin-bottom:5px;">End</div><input type="time" class="finp" id="et" style="margin-bottom:0;"/></div></div>'+
+    '<div class="flbl" style="margin-top:11px;">Note (optional)</div><input class="finp" id="sn" placeholder="e.g. Chapter 3..."/>'+
+    '<div class="flbl">Color</div><div class="scdots" id="scdg">'+
+    SCOLORS.map(function(c,i){return '<div class="scdot'+(i===0?' on':'')+'" style="background:'+c+';" data-c="'+c+'" onclick="psc(this,\''+c+'\')"></div>';}).join('')+'</div>';
+  document.getElementById('msave').textContent='Add Slot ✓';
+  document.getElementById('msave').onclick=saveSlot;
+  openModal();
+}
+function psc(el,c){slotC=c;document.querySelectorAll('.scdot').forEach(function(b){b.classList.toggle('on',b.dataset.c===c);});}
+function saveSlot(){
+  var subj=document.getElementById('ss').value.trim();
+  var start=document.getElementById('st').value;
+  var end=document.getElementById('et').value;
+  var note=document.getElementById('sn').value.trim();
+  if(!subj){toast('Enter a subject!');return;}
+  if(!start||!end){toast('Set start & end time!');return;}
+  if(start>=end){toast('End must be after start!');return;}
+  var ds=studyDate;
+  if(!SL[ds])SL[ds]=[];
+  SL[ds].push({subject:subj,start:start,end:end,note:note||'',color:slotC,done:false});
+  save();closeModal();
+  document.getElementById('msave').textContent='Save ✓';
+  document.getElementById('msave').onclick=null;
+  renderStudy();toast('Slot added! 📚');
+}
+
+function drawGraph(){
+  var canvas=document.getElementById('study-graph');
+  if(!canvas)return;
+  var days=getLast7();
+  var vals=days.map(function(ds){return Math.round((SL[ds]||[]).reduce(function(a,s){return a+dmins(s.start,s.end);},0)/60*10)/10;});
+  canvas.width=canvas.offsetWidth||300;
+  var W=canvas.width,H=canvas.height,pad=20,maxV=Math.max.apply(null,vals.concat([1]));
+  var ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  var dx=(W-pad*2)/(days.length-1);
+  ctx.strokeStyle='#F0EBF8';ctx.lineWidth=1;
+  for(var i=0;i<=3;i++){var y=pad+(H-pad*2)*(1-i/3);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();}
+  var grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(199,125,255,0.22)');grad.addColorStop(1,'rgba(199,125,255,0.01)');
+  ctx.beginPath();ctx.moveTo(pad,H-pad);
+  vals.forEach(function(v,i){var x=pad+i*dx,y=pad+(H-pad*2)*(1-v/maxV);ctx.lineTo(x,y);});
+  ctx.lineTo(pad+(days.length-1)*dx,H-pad);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#C77DFF';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+  vals.forEach(function(v,i){var x=pad+i*dx,y=pad+(H-pad*2)*(1-v/maxV);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  vals.forEach(function(v,i){
+    var x=pad+i*dx,y=pad+(H-pad*2)*(1-v/maxV);
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=days[i]===TODAY?'var(--pink)':'#C77DFF';ctx.fill();
+    if(v>0){ctx.fillStyle='var(--dark)';ctx.font='bold 9px Nunito';ctx.textAlign='center';ctx.fillText(v+'h',x,y-7);}
+  });
+  var sdL=['M','T','W','T','F','S','S'];
+  ctx.fillStyle='#9090A0';ctx.font='bold 9px Nunito';ctx.textAlign='center';
+  days.forEach(function(ds,i){var d=new Date(ds);ctx.fillText(sdL[(d.getDay()+6)%7],pad+i*dx,H-3);});
+}
+
+// ── STATS ──
+function renderStats(){
+  var all=D.wo.concat(D.diet).concat(D.study);
+  var days=getLast7();
+  var tot=0,poss=0;
+  days.forEach(function(ds){var dc=0;all.forEach(function(h){if(isDone(h.id,ds)){dc++;tot++;}});poss+=all.length;});
+  var rate=poss>0?Math.round((tot/poss)*100):0;
+  document.getElementById('rdash').style.strokeDashoffset=427-(427*rate/100);
+  document.getElementById('rpct').textContent=rate+'%';
+  var wD=0,dD=0,sD=0;
+  D.wo.forEach(function(h){if(isDone(h.id,TODAY))wD++;});
+  D.diet.forEach(function(h){if(isDone(h.id,TODAY))dD++;});
+  D.study.forEach(function(h){if(isDone(h.id,TODAY))sD++;});
+  document.getElementById('sgrid').innerHTML=[
+    [wD+'/'+D.wo.length,'Workout 💪','var(--orange)'],[dD+'/'+D.diet.length,'Diet 🥗','var(--green)'],
+    [sD+'/'+D.study.length,'Study 📚','var(--blue)'],[(WaterLog[TODAY]||0)+'L','Water 💧','var(--blue)']
+  ].map(function(s){return '<div class="sc fu"><div class="sn" style="color:'+s[2]+';font-size:1.4rem;">'+s[0]+'</div><div class="sl">'+s[1]+'</div></div>';}).join('');
+  var now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  var first=(new Date(now.getFullYear(),now.getMonth(),1).getDay()+6)%7;
+  var dL=['M','T','W','T','F','S','S'];
+  var cal='<div class="cdhdr">'+dL.map(function(l){return '<div class="cdlbl">'+l+'</div>';}).join('')+'</div><div class="calgrid">';
+  for(var i=0;i<first;i++)cal+='<div></div>';
+  for(var d=1;d<=dim;d++){
+    var dd=new Date(now.getFullYear(),now.getMonth(),d).toDateString(),isT=dd===TODAY,fut=d>now.getDate(),dc2=0;
+    all.forEach(function(h){if(isDone(h.id,dd))dc2++;});
+    var cls='calcell'+(isT?' ct':'')+(fut?' cx':dc2===all.length&&all.length>0?' cf':dc2>0?' cp':'');
+    cal+='<div class="'+cls+'">'+d+'</div>';
+  }
+  cal+='</div>';
+  document.getElementById('calcrd').innerHTML=cal;
+}
+
+// ── BIBLE ──
+function renderBible(){
+  var v=VERSES[new Date().getDate()%VERSES.length];
+  document.getElementById('verse-txt').textContent=v.t;
+  document.getElementById('verse-ref').textContent='— '+v.r;
+  var streak=bStreak(),total=Object.keys(BibleLog).filter(function(k){return BibleLog[k]&&BibleLog[k].read;}).length;
+  document.getElementById('b-streak').textContent=streak+'🔥';
+  document.getElementById('b-total').textContent=total;
+  var pct=BiblePlan.passages.length>0?Math.round((BiblePlan.idx/BiblePlan.passages.length)*100):0;
+  document.getElementById('b-pct').textContent=pct+'%';
+  var pc=document.getElementById('plan-card');
+  if(BiblePlan.name&&BiblePlan.passages.length>0){
+    pc.style.display='block';
+    document.getElementById('plan-name').textContent='📖 '+BiblePlan.name;
+    document.getElementById('plan-lbl').textContent=BiblePlan.idx+'/'+BiblePlan.passages.length;
+    document.getElementById('plan-bar').style.width=pct+'%';
+    document.getElementById('plan-cur').textContent='📍 Next: '+(BiblePlan.passages[BiblePlan.idx]||'Completed! 🎉');
+  } else {pc.style.display='none';}
+  document.getElementById('b-month-lbl').textContent=MONTHS[bibleMonth]+' '+bibleYear;
+  renderBibleCal();
+}
+
+function renderBibleCal(){
+  var dim=new Date(bibleYear,bibleMonth+1,0).getDate();
+  var now=new Date();
+  var html='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">';
+  for(var d=1;d<=dim;d++){
+    var dd=new Date(bibleYear,bibleMonth,d).toDateString();
+    var e=BibleLog[dd]||{text:'',read:false};
+    var isT=d===now.getDate()&&bibleMonth===now.getMonth()&&bibleYear===now.getFullYear();
+    var bgc=['#FF9F43','#FF6B9D','#C77DFF','#4D96FF','#6BCB77','#00D4AA'];
+    var bc=bgc[d%bgc.length];
+    html+='<div class="b-day'+(e.read?' brd':'')+(isT?' btd':'')+'" '+(e.read?'style="background:'+bc+'18;border-color:'+bc+'44;"':'')+' onclick="openBDay(\''+dd+'\','+d+')">';
+    html+='<div class="b-dlbl">'+MO[bibleMonth]+' '+String(d).padStart(2,'0')+'</div>';
+    html+='<div class="b-txt'+(e.text?' has':'')+'">'+(e.text||'<span style="color:#ddd;font-size:10px;">Tap to log...</span>')+'</div>';
+    if(e.read)html+='<div class="b-ck">✓</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+  document.getElementById('bible-cal').innerHTML=html;
+}
+
+function bStreak(){var s=0,d=new Date();while(s<500){var ds=d.toDateString();if(BibleLog[ds]&&BibleLog[ds].read){s++;d.setDate(d.getDate()-1);}else break;}return s;}
+function bNext(){bibleMonth++;if(bibleMonth>11){bibleMonth=0;bibleYear++;}document.getElementById('b-month-lbl').textContent=MONTHS[bibleMonth]+' '+bibleYear;renderBibleCal();}
+function bPrev(){bibleMonth--;if(bibleMonth<0){bibleMonth=11;bibleYear--;}document.getElementById('b-month-lbl').textContent=MONTHS[bibleMonth]+' '+bibleYear;renderBibleCal();}
+
+function openBDay(ds,day){
+  var e=BibleLog[ds]||{text:'',read:false};
+  document.getElementById('mtitle').textContent='✝️ '+MO[bibleMonth]+' '+String(day).padStart(2,'0');
+  document.getElementById('msub').textContent='What did you read?';
+  document.getElementById('mbody').innerHTML=
+    '<div class="flbl">Passage / Notes</div>'+
+    '<textarea class="finp" id="bentry" rows="3" style="resize:none;height:76px;" placeholder="e.g. John 3:16, Psalm 23...">'+e.text+'</textarea>'+
+    '<div class="ckrow">'+
+      '<button class="ckbtn y'+(e.read?' on':'')+'" id="b-yes" onclick="setBR(\''+ds+'\',true)">✓ Read!</button>'+
+      '<button class="ckbtn n'+((!e.read&&BibleLog[ds])?' on':'')+'" id="b-no" onclick="setBR(\''+ds+'\',false)">✗ Skipped</button>'+
+    '</div>'+
+    (BiblePlan.passages.length>0&&BiblePlan.idx<BiblePlan.passages.length?
+      '<div style="padding:10px 13px;background:rgba(255,159,67,0.1);border-radius:11px;font-size:12px;font-weight:700;color:var(--orange);">📍 Plan: '+BiblePlan.passages[BiblePlan.idx]+'</div>':'');
+  document.getElementById('msave').textContent='Save ✓';
+  document.getElementById('msave').onclick=function(){saveBDay(ds);};
+  openModal();
+}
+function setBR(ds,v){
+  if(!BibleLog[ds])BibleLog[ds]={text:'',read:false};
+  BibleLog[ds].read=v;
+  document.getElementById('b-yes').className='ckbtn y'+(v?' on':'');
+  document.getElementById('b-no').className='ckbtn n'+(!v?' on':'');
+}
+function saveBDay(ds){
+  var text=document.getElementById('bentry').value.trim();
+  if(!BibleLog[ds])BibleLog[ds]={text:'',read:false};
+  BibleLog[ds].text=text;
+  if(BibleLog[ds].read&&BiblePlan.passages.length>0&&ds===TODAY)
+    if(BiblePlan.idx<BiblePlan.passages.length)BiblePlan.idx++;
+  save();closeModal();renderBible();toast('Saved! 🙏');
+}
+function showPlanModal(){
+  document.getElementById('mtitle').textContent='📖 Reading Plan';
+  document.getElementById('msub').textContent='Choose your plan';
+  document.getElementById('mbody').innerHTML='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:4px;">'+
+    PLANS.map(function(p,i){
+      var isA=BiblePlan.name===p.name;
+      return '<button onclick="selPlan('+i+')" style="padding:13px 15px;border-radius:14px;border:2px solid '+(isA?'var(--orange)':'var(--light)')+';background:'+(isA?'rgba(255,159,67,0.08)':'var(--bg)')+';font-family:Nunito,sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;text-align:left;color:var(--dark);">'+
+        '<div style="font-weight:800;color:'+(isA?'var(--orange)':'var(--dark)')+';">'+p.name+'</div>'+
+        (p.passages.length?'<div style="font-size:11px;color:var(--gray);margin-top:2px;">'+p.passages.length+' readings</div>':'')+
+      '</button>';
+    }).join('')+'</div>';
+  document.getElementById('msave').style.display='none';
+  openModal();
+}
+function selPlan(i){
+  var p=PLANS[i];
+  BiblePlan={name:p.name,passages:p.passages.slice(),idx:BiblePlan.name===p.name?BiblePlan.idx:0};
+  save();closeModal();document.getElementById('msave').style.display='block';renderBible();toast('Plan: '+p.name+' 📖');
+}
+
+// ── PROFILE ──
+function renderProfile(){
+  var name=localStorage.getItem('hb8_name')||'No Name';
+  document.getElementById('pname').textContent=name;
+  var all=D.wo.concat(D.diet).concat(D.study);
+  var done=all.filter(function(h){return isDone(h.id,TODAY);}).length;
+  document.getElementById('psub').textContent=done+' / '+all.length+' habits done today 🌸';
+  document.getElementById('p-quote').textContent=QUOTES[new Date().getDay()%QUOTES.length];
+}
+function editName(){var n=prompt('Your name?',localStorage.getItem('hb8_name')||'');if(n&&n.trim()){localStorage.setItem('hb8_name',n.trim());renderProfile();toast('Updated! 🌸');}}
+function clearAll(){if(confirm('Clear ALL data? Cannot be undone!')){['hb8_d','hb8_wl','hb8_sl','hb8_water','hb8_sugar','hb8_bible','hb8_bplan','hb8_name'].forEach(function(k){localStorage.removeItem(k);});D={wo:[],diet:[],study:[]};WL={};SL={};WaterLog={};SugarLog={};BibleLog={};BiblePlan={name:'',passages:[],idx:0};go('home');toast('Cleared!');}}
+
+// ── INIT ──
+load();
+renderHome();
+setTimeout(function(){
+  mkSlider('water-track','water-fill','water-v',WaterLog,3,0.1,1);
+  mkSlider('sugar-track','sugar-fill','sugar-v',SugarLog,50,1,0);
+},150);
+</script>
+</body>
+</html>
